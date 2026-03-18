@@ -1,0 +1,2 @@
+- car-serv-deployment.yaml (**original** download from rancher)
+- car-serv-deployment-v2.yaml (**edited** remove unnecessary fields)
