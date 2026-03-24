@@ -1,0 +1,1 @@
+- Use LoadBalancer instead of NodePort to expose the service to the public internet. This will create an external load balancer in GCP and assign a public IP address to it.
