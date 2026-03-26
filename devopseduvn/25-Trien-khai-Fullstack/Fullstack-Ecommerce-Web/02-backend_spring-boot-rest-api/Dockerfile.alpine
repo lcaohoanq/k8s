@@ -1,0 +1,19 @@
+## build stage ##
+FROM maven:3.9.14-eclipse-temurin-17-alpine AS build
+
+WORKDIR /src
+COPY . .
+
+RUN mvn clean package -DskipTests
+
+## run stage ##
+FROM eclipse-temurin:17-jre-alpine
+
+RUN apk add --no-cache tzdata \
+    && ln -sf /usr/share/zoneinfo/Asia/Ho_Chi_Minh /etc/localtime \
+    && echo "Asia/Ho_Chi_Minh" > /etc/timezone
+
+COPY --from=build /src/target/spring-boot-ecommerce-0.0.1-SNAPSHOT.jar /app/app.jar
+
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
