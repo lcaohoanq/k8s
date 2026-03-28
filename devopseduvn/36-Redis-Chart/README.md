@@ -72,3 +72,91 @@ spec:
 ```
 
 Xong rồi có thể xóa pod nginx đi, PVC sẽ được bind với PV `nfs-pv-2` và sẵn sàng để sử dụng cho Redis.
+
+# Setup (theo bai giang)
+
+Cấu hình PV và PVC cho Redis
+```yaml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: redis-pv
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteMany
+  nfs:
+    path: /data/redis/
+    server: 192.168.1.115 #Chú ý thay địa chỉ IP tương ứng của bạn
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs-storage
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: redis-pvc
+  namespace: architecture
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: nfs-storage
+```
+
+Tạo thư mục chứa dữ liệu trên NFS server (Thực hiện trên database-server)
+```bash
+# sudo mkdir /data/redis
+# sudo chown -R nobody:nogroup /data/
+# sudo chmod -R 777 /data
+```
+
+Cấu hình file values.yaml của Redis chart (thực hiện trên server k8s-master-1 hoặc kubectl shell Rancher)
+```yaml
+architecture: replication
+
+auth:
+  enabled: true
+  password: "devopseduvn"
+
+master:
+  persistence:
+    enabled: true
+    existingClaim: redis-pvc
+    size: 3Gi
+
+replica:
+  replicaCount: 3
+  persistence:
+    enabled: true
+    existingClaim: redis-pvc
+    size: 3Gi
+
+sentinel:
+  enabled: true
+  replicas: 3
+```
+
+Khởi tạo Redis Chart (thực hiện trên server k8s-master-1 hoặc kubectl shell Rancher)
+
+```bash
+# kubectl create ns architecture
+# helm repo add bitnami https://charts.bitnami.com/bitnami
+# helm repo update
+# helm install redis-sentinel bitnami/redis --values values.yaml --namespace architecture
+```
+
+Kết nối thử dự án ecommerce backend vào trong Redis và kiểm tra hoạt động (thực hiện trong Pod ecommerce backend)
+
+```bash
+# apk update
+# apk add redis
+# redis-cli -h redis-sentinel.architecture.svc.cluster.local -p 26379 -a devopseduvn
+>> SENTINEL get-master-addr-by-name mymaster
+>> exit
+# redis-cli -h redis-sentinel-node-0.redis-sentinel-headless.architecture.svc.cluster.local -p 6379 -a devopseduvn
+>> SET k8s_course "K8s series by devopseduvn"
+>> GET k8s_course
+```
