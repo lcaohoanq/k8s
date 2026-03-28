@@ -81,8 +81,7 @@ spec:
       storage: 5Gi
   storageClassName: nfs-storage
 ```
-
-Pod nginx mount dữ liệu từ Pod vào thư mục /data của NFS server
+Tạo đến PVC rồi thì sẽ bị pending cho tới khi có Pod nginx mount dữ liệu từ Pod vào thư mục /data của NFS server
 ```yaml
 apiVersion: v1
 kind: Pod

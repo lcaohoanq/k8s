@@ -66,3 +66,5 @@ spec:
       targetPort: 3306
       nodePort: 31306
 ```
+
+![](./screenshot-2026-03-28_08-59-09.png)
