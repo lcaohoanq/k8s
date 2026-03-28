@@ -1,0 +1,3 @@
+https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/
+
+StatefulSets là một loại tài nguyên trong Kubernetes được sử dụng để quản lý các ứng dụng có trạng thái (stateful applications). StatefulSets cung cấp một cách để triển khai và quản lý các ứng dụng có yêu cầu về lưu trữ dữ liệu, như cơ sở dữ liệu, hệ thống lưu trữ phân tán, hoặc các ứng dụng cần duy trì trạng thái qua các lần khởi động lại.

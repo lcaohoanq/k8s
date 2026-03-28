@@ -101,3 +101,8 @@ spec:
       persistentVolumeClaim:
         claimName: nfs-pvc
 ```
+
+![](./pv.png)
+![](./pvc.png)
+![](./nginx_pod_mount_data.png)
+![](./checkdata_nfs_server.png)
