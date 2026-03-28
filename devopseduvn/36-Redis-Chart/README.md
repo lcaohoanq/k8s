@@ -165,3 +165,13 @@ Kết nối thử dự án ecommerce backend vào trong Redis và kiểm tra ho�
 >> SET k8s_course "K8s series by devopseduvn"
 >> GET k8s_course
 ```
+
+![](./final.png)
+
+Check lại NFS server
+
+![](./recheck_local.png)
+
+- appendonly.aof.3.base.rdb: Snapshot dữ liệu Redis
+- appendonly.aof.3.incr.aof: File ghi lại các lệnh đã thực hiện trên Redis, giúp phục hồi dữ liệu khi có sự cố xảy ra.
+- appendonly.aof.manifest: File manifest chứa thông tin về các file AOF và RDB, giúp quản lý và phục hồi dữ liệu một cách hiệu quả.
