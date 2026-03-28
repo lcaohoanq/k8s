@@ -27,3 +27,77 @@ https://kubernetes.io/docs/concepts/storage/persistent-volumes/
 - **Bound**: PV đã được gán cho một PVC và đang được sử dụng.
 - **Released**: PV đã được gán cho một PVC nhưng PVC đó đã bị xóa. PV vẫn giữ nguyên dữ liệu và có thể được gán lại cho một PVC khác nếu cần thiết.
 - **Failed**: PV đã gặp lỗi và không thể được sử dụng. PV sẽ không được gán cho bất kỳ PVC nào cho đến khi lỗi được khắc phục hoặc PV được xóa.
+
+# Setup
+
+Cài đặt và cấu hình NFS server (Thực hiện trên database-server)
+
+```bash
+# sudo apt install nfs-server -y
+# sudo mkdir /data
+# sudo chown -R nobody:nogroup /data
+# sudo chmod -R 777 /data
+# sudo vi /etc/exports
+/data *(rw,sync,no_subtree_check)
+# sudo exportfs -rav
+# sudo systemctl restart nfs-server
+```
+
+Cài đặt và cấu hình NFS client (Thực hiện trên cả 3 servers k8s-master-1, k8s-master-2, k8s-master-3)
+```bash
+sudo apt install nfs-common -y
+```
+
+Cấu hình PV
+```yaml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nfs-pv
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteMany
+  nfs:
+    path: /data
+    server: 192.168.1.115 #chú ý thay đổi địa chỉ IP tương ứng của bạn
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs-storage
+```
+
+Cấu hình PVC
+```yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nfs-pvc
+  namespace: ecommerce
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: nfs-storage
+```
+
+Pod nginx mount dữ liệu từ Pod vào thư mục /data của NFS server
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nfs-nginx
+  namespace: ecommerce
+spec:
+  containers:
+    - image: nginx
+      name: nginx
+      volumeMounts:
+        - mountPath: /usr/share/nginx/html
+          name: nfs-storage
+  volumes:
+    - name: nfs-storage
+      persistentVolumeClaim:
+        claimName: nfs-pvc
+```
