@@ -36,6 +36,8 @@ spec:
   storageClassName: nfs-storage
 ```
 
+![](./nfs_pv_2.png)
+
 Cấu hình PVC `nfs-pvc-2`
 ```yaml
 apiVersion: v1
@@ -51,6 +53,9 @@ spec:
       storage: 3Gi
   storageClassName: nfs-storage
 ```
+
+![](./nfs_pvc_2.png)
+
 Tạo đến PVC rồi thì sẽ bị pending cho tới khi có Pod nginx mount dữ liệu từ Pod vào thư mục /data của NFS server
 ```yaml
 apiVersion: v1
