@@ -1,0 +1,3 @@
+# ReplicationControllers
+
+- No longer recommended
