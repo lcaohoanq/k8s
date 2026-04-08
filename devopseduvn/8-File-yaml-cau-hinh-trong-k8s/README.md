@@ -1,0 +1,1 @@
+# File yaml cấu hình trong k8s

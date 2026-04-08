@@ -1,0 +1,1 @@
+# Namespace trong k8s
